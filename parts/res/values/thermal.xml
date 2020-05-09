@@ -1,0 +1,12 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<resources>
+    <string name="thermal_title">App thermal profiles</string>
+    <string name="thermal_summary">Choose a thermal profile to use while each app is in the foreground</string>
+    <string-array name="thermal_names">
+        <item>Default</item>
+        <item>Camera</item>
+        <item>Calls</item>
+        <item>Gaming</item>
+        <item>Video streaming</item>
+    </string-array>
+</resources>

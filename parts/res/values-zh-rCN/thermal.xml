@@ -1,0 +1,12 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<resources>
+    <string name="thermal_title">应用温控模式</string>
+    <string name="thermal_summary">为每个应用选择在前台运行时使用的温控模式</string>
+    <string-array name="thermal_names">
+        <item>默认</item>
+        <item>相机</item>
+        <item>通话</item>
+        <item>游戏</item>
+        <item>在线视频</item>
+    </string-array>
+</resources>
