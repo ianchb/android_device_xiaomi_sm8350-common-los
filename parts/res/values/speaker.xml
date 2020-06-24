@@ -1,0 +1,10 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<resources>
+    <string name="clear_speaker_title">Clear speaker</string>
+    <string name="clear_speaker_summary">Play a 30-second tone to loosen dust</string>
+    <string name="speaker_play">Play cleaning tone</string>
+    <string name="speaker_stop">Stop cleaning tone</string>
+    <string name="speaker_info">Point the speaker down and keep the phone away from your ears. The tone uses your current media volume. You can stop it at any time.</string>
+    <string name="speaker_unavailable">Use the phone speaker, turn up media volume and end any calls before starting.</string>
+    <string name="speaker_failed">Couldn’t play the cleaning tone. Try again later.</string>
+</resources>
