@@ -3,3 +3,6 @@ persist.vendor.dpm.feature=11
 
 # Bluetooth
 persist.vendor.btstack.enable.lpa=true
+
+# Logs
+persist.log.tag.minksocket=S
