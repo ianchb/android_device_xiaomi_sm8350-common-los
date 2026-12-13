@@ -4,7 +4,6 @@ sched-walt.ko
 debug_symbol.ko
 qcom-scm.ko
 msm_sharedmem.ko
-tipc.ko
 secure_buffer.ko
 gh_arm_drv.ko
 gh_dbl.ko
