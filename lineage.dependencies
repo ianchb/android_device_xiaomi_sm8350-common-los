@@ -1,7 +1,19 @@
 [
   {
-    "repository": "android_kernel_xiaomi_sm8350",
-    "target_path": "kernel/xiaomi/sm8350"
+    "type": "kernel",
+    "version": "6.12"
+  },
+  {
+    "repository": "android_kernel_xiaomi_sm7350",
+    "target_path": "kernel/platform/kernel-6.12/vendor/xiaomi/sm7350"
+  },
+  {
+    "repository": "android_kernel_xiaomi_sm7350-modules",
+    "target_path": "kernel/platform/kernel-6.12/vendor/xiaomi/sm7350-modules"
+  },
+  {
+    "repository": "android_kernel_xiaomi_sm7350-devicetrees",
+    "target_path": "kernel/platform/kernel-6.12/vendor/xiaomi/sm7350-devicetrees"
   },
   {
     "repository": "android_hardware_xiaomi",

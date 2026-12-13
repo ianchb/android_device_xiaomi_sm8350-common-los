@@ -49,6 +49,11 @@ lib_fixups: lib_fixups_user_type = {
 }
 
 blob_fixups: blob_fixups_user_type = {
+    'vendor/etc/init/netmgrd.rc': blob_fixup()
+        .regex_replace(r'(?m)^    #Load rmnet_core driver\n', '')
+        .regex_replace(r'(?m)^    exec [^\n]*/5\.4-gki[^\n]*\n', '')
+        .regex_replace(r'(?m)^on property:persist\.vendor\.data\.perf_ko_load=[0-3]\n(?:    [^\n]*\n)*\n?', '')
+        .regex_replace(r'(?m)^    exec [^\n]*modprobe[^\n]*rmnet_(?:ctl|core)[^\n]*\n', ''),
     'system/framework/WfdCommon.jar': blob_fixup()
         .apktool_patch('blob-patches/WfdCommon.patch'),
     'system_ext/lib64/libwfdservice.so': blob_fixup()
