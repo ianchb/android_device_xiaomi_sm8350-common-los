@@ -4,6 +4,9 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 
+import hashlib
+from pathlib import Path
+
 from extract_utils.fixups_blob import (
     blob_fixup,
     blob_fixups_user_type,
@@ -48,7 +51,36 @@ lib_fixups: lib_fixups_user_type = {
     ): lib_fixup_vendor_suffix,
 }
 
+
+def fixup_bt_iso(ctx, file, file_path, **kwargs):
+    path = Path(file_path)
+    data = path.read_bytes()
+    if file.dst.startswith('vendor/bin/'):
+        # Redirect only the service's passthrough registration call.
+        original = (b'_ZN7android8hardware40registerPassthroughServiceImplementation'
+                    b'ERKNSt3__112basic_stringIcNS1_11char_traitsIcEENS1_9allocatorIcEEEES9_S9_')
+        replacement = b'renoir_register_passthrough'.ljust(len(original), b'\0')
+        digest = 'dfdd2cf4e6369a60d0fb808bca2df1d30e294386aa1e180bb7f82b2172c272ed'
+        if replacement in data and original not in data:
+            return
+    else:
+        # UartController::OnDataReady inlines the H4 packet mask.
+        original = bytes.fromhex('c9 03 8a 52 08 21 c4 1a 49 02 a0 72')
+        replacement = bytes.fromhex('c9 07 8a 52 08 21 c4 1a 49 02 a0 72')
+        digest = '92df89de1ac02e16e3d9b9329ce54ff4c4946b159540e174a473871dabecc3f4'
+        if replacement in data and hashlib.sha256(data.replace(replacement, original, 1)).hexdigest() == digest:
+            return
+    if hashlib.sha256(data).hexdigest() != digest or data.count(original) != 1:
+        raise ValueError(f'Unexpected QTI Bluetooth ABI: {file.dst}')
+    path.write_bytes(data.replace(original, replacement))
+
+
 blob_fixups: blob_fixups_user_type = {
+    'vendor/bin/hw/android.hardware.bluetooth@1.0-service-qti': blob_fixup()
+        .call(fixup_bt_iso, need_tmp_dir=False)
+        .add_needed('librenoir_bt_iso.so'),
+    'vendor/lib64/hw/android.hardware.bluetooth@1.0-impl-qti.so': blob_fixup()
+        .call(fixup_bt_iso, need_tmp_dir=False),
     'vendor/etc/init/netmgrd.rc': blob_fixup()
         .regex_replace(r'(?m)^    #Load rmnet_core driver\n', '')
         .regex_replace(r'(?m)^    exec [^\n]*/5\.4-gki[^\n]*\n', '')

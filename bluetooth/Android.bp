@@ -1,0 +1,18 @@
+// SPDX-License-Identifier: Apache-2.0
+cc_library_shared {
+    name: "librenoir_bt_iso",
+    vendor: true,
+    compile_multilib: "64",
+    srcs: ["IsoHci.cpp"],
+    shared_libs: [
+        "android.hardware.bluetooth@1.0",
+        "android.hardware.bluetooth@1.1",
+        "libdl",
+        "libhidlbase",
+        "liblog",
+        "libutils",
+    ],
+    // Resolve the packetizer when the service loads the QTI implementation.
+    ldflags: ["-Wl,-z,global"],
+    cflags: ["-Wall", "-Werror"],
+}
