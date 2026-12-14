@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 #define LOG_TAG "RenoirIsoHci"
+#include "CigParameters.h"
 #include "IsoFrame.h"
 
 #include <android/hardware/bluetooth/1.1/IBluetoothHci.h>
@@ -61,7 +62,12 @@ class IsoHci final : public bt::V1_1::IBluetoothHci {
         if (!status.isOk()) setReceiver(nullptr);
         return status;
     }
-    Return<void> sendHciCommand(const Packet& p) override { return legacy->sendHciCommand(p); }
+    Return<void> sendHciCommand(const Packet& p) override {
+        if (!renoir::needsPlaybackInterval(p.data(), p.size())) return legacy->sendHciCommand(p);
+        Packet adjusted = p;
+        memcpy(adjusted.data() + 7, p.data() + 4, 3);
+        return legacy->sendHciCommand(adjusted);
+    }
     Return<void> sendAclData(const Packet& p) override { return legacy->sendAclData(p); }
     Return<void> sendScoData(const Packet& p) override { return legacy->sendScoData(p); }
     Return<void> sendIsoData(const Packet& p) override {
