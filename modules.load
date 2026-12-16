@@ -45,6 +45,7 @@ msm_memshare.ko
 msm_performance.ko
 msm_sysstats.ko
 native_dlkm.ko
+ntsync.ko
 nvmem_qfprom.ko
 nxp-nci.ko
 pci-msm-drv.ko
