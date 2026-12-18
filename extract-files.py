@@ -64,12 +64,25 @@ def fixup_bt_iso(ctx, file, file_path, **kwargs):
         if replacement in data and original not in data:
             return
     else:
-        # UartController::OnDataReady inlines the H4 packet mask.
-        original = bytes.fromhex('c9 03 8a 52 08 21 c4 1a 49 02 a0 72')
-        replacement = bytes.fromhex('c9 07 8a 52 08 21 c4 1a 49 02 a0 72')
-        digest = '92df89de1ac02e16e3d9b9329ce54ff4c4946b159540e174a473871dabecc3f4'
-        if replacement in data and hashlib.sha256(data.replace(replacement, original, 1)).hexdigest() == digest:
+        # Accept the stock HAL, the UART-only fixup and the complete fixup.
+        digest = hashlib.sha256(data).hexdigest()
+        if digest == 'aebc10f32f47ce94001a4a617c2f89e02134e061dce19bee2461e95eafdb29f0':
             return
+        if digest == '92df89de1ac02e16e3d9b9329ce54ff4c4946b159540e174a473871dabecc3f4':
+            # UartController::OnDataReady inlines the H4 packet mask.
+            data = data.replace(bytes.fromhex('c9 03 8a 52 08 21 c4 1a 49 02 a0 72'),
+                                bytes.fromhex('c9 07 8a 52 08 21 c4 1a 49 02 a0 72'), 1)
+        if hashlib.sha256(data).hexdigest() != '0017c33f6a995612b7f801f4427152d58930826e9f567c67f6bef15eca889cc2':
+            raise ValueError(f'Unexpected QTI Bluetooth ABI: {file.dst}')
+
+        # PacketBuff::AddBuffNode indexes this table by H4 type minus one.
+        # ISO uses the ACL record layout (4-byte header, length at offset 2
+        # with the upper two bits reserved and zero). Keep the H4 type 0x05.
+        table = 0x2bf43
+        patched = bytearray(data)
+        patched[table + 5 - 1] = patched[table + 2 - 1]
+        path.write_bytes(patched)
+        return
     if hashlib.sha256(data).hexdigest() != digest or data.count(original) != 1:
         raise ValueError(f'Unexpected QTI Bluetooth ABI: {file.dst}')
     path.write_bytes(data.replace(original, replacement))
