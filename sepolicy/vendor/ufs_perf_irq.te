@@ -1,0 +1,7 @@
+type vendor_ufs_perf_irq, dev_type;
+vendor_internal_prop(vendor_ufs_perf_irq_prop)
+
+allow vendor_qti_init_shell proc_interrupts:file r_file_perms;
+set_prop(vendor_qti_init_shell, vendor_ufs_perf_irq_prop)
+get_prop(vendor_init, vendor_ufs_perf_irq_prop)
+allow vendor_hal_perf_default vendor_ufs_perf_irq:lnk_file read;

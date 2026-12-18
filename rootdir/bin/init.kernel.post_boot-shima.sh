@@ -30,6 +30,13 @@
 # ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #=============================================================================
 
+# Resolve the UFS host IRQ assigned by this boot.
+ufs_irq=$(/vendor/bin/awk '$1 ~ /^[0-9]+:$/ && $NF == "ufshcd" {print int($1)}' /proc/interrupts)
+case "$ufs_irq" in
+    ''|*[!0-9]*) ;;
+    *) setprop vendor.perf.ufs_irq "$ufs_irq" ;;
+esac
+
 function configure_zram_parameters() {
 	MemTotalStr=`cat /proc/meminfo | grep MemTotal`
 	MemTotal=${MemTotalStr:16:8}
