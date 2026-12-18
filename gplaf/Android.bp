@@ -1,0 +1,8 @@
+// SPDX-License-Identifier: Apache-2.0
+cc_library_shared {
+    name: "librenoir_gplaf_builtins",
+    vendor: true,
+    compile_multilib: "64",
+    srcs: ["builtins.c"],
+    stl: "none",
+}

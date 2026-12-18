@@ -1,0 +1,19 @@
+--- a/AdaptLaunchFeature.xml
++++ b/AdaptLaunchFeature.xml
+@@ -31,5 +31,15 @@
+                     <Primary>true</Primary>
+                     <AsyncId>VENDOR_HINT_FIRST_LAUNCH_BOOST</AsyncId>
+-                    <AsyncType>1</AsyncType>
++                    <AsyncType>101</AsyncType>
++                </Trigger>
++                <Trigger>
++                    <Primary>false</Primary>
++                    <AsyncId>VENDOR_HINT_FIRST_LAUNCH_BOOST</AsyncId>
++                    <AsyncType>102</AsyncType>
++                </Trigger>
++                <Trigger>
++                    <Primary>false</Primary>
++                    <AsyncId>VENDOR_HINT_FIRST_LAUNCH_BOOST</AsyncId>
++                    <AsyncType>103</AsyncType>
+                 </Trigger>
+                 <Trigger>

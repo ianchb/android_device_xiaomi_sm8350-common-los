@@ -41,6 +41,8 @@ lib_fixups: lib_fixups_user_type = {
     (
         'com.qualcomm.qti.dpm.api@1.0',
         'libmmosal',
+        'vendor.qti.qspmhal@1.0',
+        'vendor.qti.hardware.iop@2.0',
         'vendor.qti.hardware.wifidisplaysession@1.0',
         'vendor.qti.imsrtpservice@3.0',
         'vendor.qti.diaghal@1.0',
@@ -141,6 +143,32 @@ blob_fixups: blob_fixups_user_type = {
                      'fd f6 ff 97 63 43 f9 30 00 e4 00 6f 64 0e 40 b9')
         .sig_replace('b9 e0 03 00 91 c1 12 80 52 c2 12 80 52 24 00 80 52 ff e3 08 f8 e0 83 03 ad e0 83 02 ad e0',
                      'b9 e0 03 00 91 c1 12 80 52 c2 12 80 52 25 00 80 52'),
+    'vendor/etc/init/vendor.qti.hardware.perf@2.2-service.rc': blob_fixup()
+        .regex_replace(r'(?m)^    group root readproc oem_2907$', '    group root readproc oem_2907 oem_2920'),
+    'vendor/etc/lm/AdaptLaunchFeature.xml': blob_fixup().patch_file(
+        'blob-patches/AdaptLaunchFeature.xml.patch'
+    ),
+    'vendor/lib64/libadaptlaunch.so': blob_fixup()
+        .sig_replace('40 b9 1f 05 00 71 a1 00',
+                     '40 b9 1f 95 01 71'),
+    'vendor/lib64/liblmutils-ns.so': blob_fixup()
+        .binary_regex_replace(b'TASKSTATS\x00', b'SYSSTATS\x00\x00')
+        .binary_regex_replace(b'nla_memcpy\x00', b'lms_memcpy\x00')
+        .sig_replace('df 04 00 71 c0 05 00 54 df 1c 00 71 60 01 00 54 df 0c 00 71',
+                     'df 10 00 71 c0 05 00 54 df 0c 00 71 60 01 00 54 df 04 00 71')
+        .sig_replace('17 01 80 52 3a 00 80 52 39 00 80 52',
+                     '77 00 80 52 3a 00 80 52 59 00 80 52')
+        .sig_replace('f8 00 80 52 77 00 80 52',
+                     '58 00 80 52 37 00 80 52')
+        .sig_replace('00 14 77 00 80 52 59 00',
+                     '00 14 37 00 80 52')
+        .add_needed('librenoir_lmstats.so'),
+    'vendor/lib64/libgplaf.so': blob_fixup()
+        .binary_regex_replace(b'__addtf3\x00', b'lmaddtf3\x00')
+        .binary_regex_replace(b'__floatditf\x00', b'lmfloatditf\x00')
+        .binary_regex_replace(b'__lttf2\x00', b'lmlttf2\x00')
+        .binary_regex_replace(b'__multf3\x00', b'lmmultf3\x00')
+        .add_needed('librenoir_gplaf_builtins.so'),
     'vendor/bin/hw/android.hardware.bluetooth@1.0-service-qti': blob_fixup()
         .call(fixup_bt_iso, need_tmp_dir=False)
         .add_needed('librenoir_bt_iso.so'),

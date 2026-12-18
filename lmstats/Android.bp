@@ -1,0 +1,8 @@
+// SPDX-License-Identifier: Apache-2.0
+cc_library_shared {
+    name: "librenoir_lmstats",
+    vendor: true,
+    compile_multilib: "64",
+    srcs: ["stats.c"],
+    stl: "none",
+}
