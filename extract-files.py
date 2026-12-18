@@ -89,6 +89,58 @@ def fixup_bt_iso(ctx, file, file_path, **kwargs):
 
 
 blob_fixups: blob_fixups_user_type = {
+    'vendor/etc/perf/perfboostsconfig.xml': blob_fixup().patch_file(
+        'blob-patches/perfboostsconfig.xml.patch'
+    ),
+    'vendor/bin/hw/vendor.qti.hardware.perf@2.2-service': blob_fixup()
+        .sig_replace('f9 ff ff d0 f8 03 04 aa fb 03 1f aa 39 03 15 91 07 00 00 14',
+                     'f8 03 04 aa fb 03 1f aa 0b 00 00 14 e8 1b 01 b9 04 00 00 14')
+        .sig_replace('bb 00 00 35 08 03 40 f9 08 79 7b b8 e8 1b 01 b9 f7 ff ff 17',
+                     '08 03 40 f9 08 79 7b b8 9b fe ff 34 08 ff ff 34 82 12 ff 10')
+        .sig_replace('1f aa e2 03 19 aa 14 0a',
+                     '1f aa 1f 20 03 d5')
+        .sig_replace('f7 ff ff d0 f3 03 02 aa f9 03 1f aa f7 02 15 91 07 00 00 14',
+                     'f3 03 02 aa f9 03 1f aa 0b 00 00 14 e8 1b 01 b9 04 00 00 14')
+        .sig_replace('eb c2 01 00 54 3f 07 00 71 20 ff ff 54 b9 00 00 35 68 02 40 f9 08 79 79 b8 e8 1b 01 b9 f7 ff ff 17 c0 00 80 52 e1 03 1f aa e2 03 17 aa 6d',
+                     'eb c2 01 00 54 3f 07 00 71 20 ff ff 54 68 02 40 f9 08 79 79 b8 99 fe ff 34 08 ff ff 34 a2 fd fe 10')
+        .sig_replace('1f aa e2 03 17 aa 6d 09',
+                     '1f aa 1f 20 03 d5')
+        .sig_replace('09 03 00 34 fa ff ff d0 fc 03 1f aa 5a 03 15 91 07 00 00 14',
+                     '09 03 00 34 fc 03 1f aa 0b 00 00 14 e8 1b 01 b9 04 00 00 14')
+        .sig_replace('bc 00 00 35 68 02 40 f9 08 79 7c b8 e8 1b 01 b9 f7 ff ff 17',
+                     '68 02 40 f9 08 79 7c b8 9c fe ff 34 08 ff ff 34 a2 f3 fe 10')
+        .sig_replace('1f aa e2 03 1a aa 1d 09',
+                     '1f aa 1f 20 03 d5')
+        # perfEvent carries caller IDs followed by a reserved slot and two event arguments.
+        .sig_replace('f7 ff ff 90 f9 03 1f aa f7 02 15 91 07 00 00 14 68 02 40 f9 '
+                     '08 79 79 b8 e8 17 01 b9 39 07 00 91 3f 43 29 eb c2 01 00 54 '
+                     '3f 07 00 71 20 ff ff 54 b9 00 00 35 68 02 40 f9 08 79 79 b8 '
+                     'e8 1b 01 b9 f7 ff ff 17 c0 00 80 52 e1 03 1f aa e2 03 17 aa '
+                     '81 02 00 94 69 0a 40 b9 f1 ff ff 17',
+                     '6a 02 40 f9 48 01 40 b9 e8 1b 01 b9 3f 09 00 71 63 02 00 54 '
+                     '48 05 40 b9 e8 17 01 b9 3f 15 00 71 a1 00 00 54 48 ad 41 29 '
+                     'e8 13 00 b9 eb 23 01 b9 0b 00 00 14 3f 0d 00 71 29 01 00 54 '
+                     '42 20 fe 10 c0 00 80 52 e1 03 1f aa 1f 20 03 d5 1f 20 03 d5 '
+                     '81 02 00 94 1f 20 03 d5 1f 20 03 d5'),
+    'vendor/lib64/libqti-perfd.so': blob_fixup()
+        .sig_replace('00 94 80 02 f8 37 df 0a',
+                     '00 94 a0 17 f8 37')
+        .sig_replace('54 60 01 00 90 00 a0 07 91 45',
+                     '54 35 00 80 12 ae 00 00 14')
+        .sig_replace('01 d1 01 34 00 d1 01 34',
+                     '01 d1 01 d1 01')
+        .sig_replace('83 ff ff b0 00 e4 00 6f 63 28 20 91',
+                     '23 57 f9 30 00 e4 00 6f 64 0e 40 b9')
+        .sig_replace('80 52 64 00 80 52 ff e3',
+                     '80 52 65 00 80 52')
+        .sig_replace('f7 ff 97 83 ff ff 90 00 e4 00 6f 63 28 20 91 e0 03 00',
+                     'f7 ff 97 a3 4d f9 30 00 e4 00 6f 64 0e 40 b9')
+        .sig_replace('b9 e0 03 00 91 c1 12 80 52 c2 12 80 52 e4 03 1f 2a ff e3 08 f8 e0 83 03 ad e0 83 02 ad e0',
+                     'b9 e0 03 00 91 c1 12 80 52 c2 12 80 52 e5 03 1f 2a')
+        .sig_replace('fd f6 ff 97 83 ff ff 90 00 e4 00 6f 63 28 20 91 e0 03 00 91',
+                     'fd f6 ff 97 63 43 f9 30 00 e4 00 6f 64 0e 40 b9')
+        .sig_replace('b9 e0 03 00 91 c1 12 80 52 c2 12 80 52 24 00 80 52 ff e3 08 f8 e0 83 03 ad e0 83 02 ad e0',
+                     'b9 e0 03 00 91 c1 12 80 52 c2 12 80 52 25 00 80 52'),
     'vendor/bin/hw/android.hardware.bluetooth@1.0-service-qti': blob_fixup()
         .call(fixup_bt_iso, need_tmp_dir=False)
         .add_needed('librenoir_bt_iso.so'),

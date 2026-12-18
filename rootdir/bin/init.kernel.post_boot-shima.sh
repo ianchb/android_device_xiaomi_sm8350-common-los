@@ -220,43 +220,37 @@ echo 20000000 > /proc/sys/walt/sched_task_unfilter_period
 # Enable conservative pl
 echo 1 > /proc/sys/walt/sched_conservative_pl
 
-# configure bus-dcvs
+# Release the DCVS boot votes and tune the Shima bandwidth monitors.
+for bus in DDR LLCC; do
+	base=/sys/devices/system/cpu/bus_dcvs/$bus
+	[ -e "$base/boost_freq" ] || continue
+	echo 0 > "$base/boost_freq"
+	for mon in "$base"/*bwmon*; do
+		[ -e "$mon/sample_ms" ] || continue
+		if [ "$bus" = LLCC ]; then
+			echo "2288 4577 7110 9155 12298 14236 15258" > "$mon/mbps_zones"
+			echo 40 > "$mon/window_ms"
+		else
+			if [ "${ddr_type:4:2}" = "$ddr_type4" ]; then
+				echo "1144 1720 2086 2929 3879 5931 6515 8136" > "$mon/mbps_zones"
+			elif [ "${ddr_type:4:2}" = "$ddr_type5" ]; then
+				echo "1144 1720 2086 2929 3879 5931 6515 7980 12191" > "$mon/mbps_zones"
+			fi
+			echo 48 > "$mon/window_ms"
+		fi
+		echo 4 > "$mon/sample_ms"
+		echo 68 > "$mon/io_percent"
+		echo 20 > "$mon/hist_memory"
+		echo 0 > "$mon/hyst_length"
+		echo 80 > "$mon/down_thres"
+		echo 0 > "$mon/guard_band_mbps"
+		echo 250 > "$mon/up_scale"
+		echo 1600 > "$mon/idle_mbps"
+	done
+done
+
 for device in /sys/devices/platform/soc
 do
-	for cpubw in $device/*cpu-cpu-llcc-bw/devfreq/*cpu-cpu-llcc-bw
-	do
-		cat $cpubw/available_frequencies | cut -d " " -f 1 > $cpubw/min_freq
-		echo "2288 4577 7110 9155 12298 14236 15258" > $cpubw/bw_hwmon/mbps_zones
-		echo 4 > $cpubw/bw_hwmon/sample_ms
-		echo 68 > $cpubw/bw_hwmon/io_percent
-		echo 20 > $cpubw/bw_hwmon/hist_memory
-		echo 0 > $cpubw/bw_hwmon/hyst_length
-		echo 80 > $cpubw/bw_hwmon/down_thres
-		echo 0 > $cpubw/bw_hwmon/guard_band_mbps
-		echo 250 > $cpubw/bw_hwmon/up_scale
-		echo 1600 > $cpubw/bw_hwmon/idle_mbps
-		echo 40 > $cpubw/polling_interval
-	done
-
-	for llccbw in $device/*cpu-llcc-ddr-bw/devfreq/*cpu-llcc-ddr-bw
-	do
-		cat $llccbw/available_frequencies | cut -d " " -f 1 > $llccbw/min_freq
-		if [ ${ddr_type:4:2} == $ddr_type4 ]; then
-			echo "1144 1720 2086 2929 3879 5931 6515 8136" > $llccbw/bw_hwmon/mbps_zones
-		elif [ ${ddr_type:4:2} == $ddr_type5 ]; then
-			echo "1144 1720 2086 2929 3879 5931 6515 7980 12191" > $llccbw/bw_hwmon/mbps_zones
-		fi
-		echo 4 > $llccbw/bw_hwmon/sample_ms
-		echo 68 > $llccbw/bw_hwmon/io_percent
-		echo 20 > $llccbw/bw_hwmon/hist_memory
-		echo 0 > $llccbw/bw_hwmon/hyst_length
-		echo 80 > $llccbw/bw_hwmon/down_thres
-		echo 0 > $llccbw/bw_hwmon/guard_band_mbps
-		echo 250 > $llccbw/bw_hwmon/up_scale
-		echo 1600 > $llccbw/bw_hwmon/idle_mbps
-		echo 48 > $llccbw/polling_interval
-	done
-
 	for l3bw in $device/*snoop-l3-bw/devfreq/*snoop-l3-bw
 	do
 		cat $l3bw/available_frequencies | cut -d " " -f 1 > $l3bw/min_freq
