@@ -236,7 +236,7 @@ echo 20000000 > /proc/sys/walt/sched_task_unfilter_period
 echo 1 > /proc/sys/walt/sched_conservative_pl
 
 # Release the DCVS boot votes and tune the Shima bandwidth monitors.
-for bus in DDR LLCC; do
+for bus in DDR LLCC L3; do
 	base=/sys/devices/system/cpu/bus_dcvs/$bus
 	[ -e "$base/boost_freq" ] || continue
 	echo 0 > "$base/boost_freq"
