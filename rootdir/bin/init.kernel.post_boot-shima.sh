@@ -31,9 +31,17 @@
 #=============================================================================
 
 # Resolve the UFS host IRQ assigned by this boot.
-ufs_irq=$(/vendor/bin/awk '$1 ~ /^[0-9]+:$/ && $NF == "ufshcd" {print int($1)}' /proc/interrupts)
+ufs_irq=
+while read -r irq actions; do
+    case "$actions" in
+        *" ufshcd")
+            [ -z "$ufs_irq" ] || { ufs_irq=; break; }
+            ufs_irq=${irq%:}
+            ;;
+    esac
+done < /proc/interrupts
 case "$ufs_irq" in
-    ''|*[!0-9]*) ;;
+    ""|*[!0-9]*) ;;
     *) setprop vendor.perf.ufs_irq "$ufs_irq" ;;
 esac
 
