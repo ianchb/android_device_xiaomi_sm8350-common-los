@@ -125,6 +125,8 @@ blob_fixups: blob_fixups_user_type = {
                      '42 20 fe 10 c0 00 80 52 e1 03 1f aa 1f 20 03 d5 1f 20 03 d5 '
                      '81 02 00 94 1f 20 03 d5 1f 20 03 d5'),
     'vendor/lib64/libqti-perfd.so': blob_fixup()
+        .sig_replace('60 01 00 b0 00 80 3e 91 e1 c3 10 91 24 29 00 94 00 06 00 34',
+                     'b8 00 00 35 c0 c3 16 10')
         .sig_replace('00 94 80 02 f8 37 df 0a',
                      '00 94 a0 17 f8 37')
         .sig_replace('54 60 01 00 90 00 a0 07 91 45',
