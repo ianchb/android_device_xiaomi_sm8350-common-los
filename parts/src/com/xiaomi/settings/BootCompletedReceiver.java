@@ -16,6 +16,8 @@ import android.util.Log;
 import android.view.Display;
 import android.view.Display.HdrCapabilities;
 
+import com.xiaomi.settings.sound.DolbyController;
+
 public class BootCompletedReceiver extends BroadcastReceiver {
     private static final String TAG = "XiaomiParts";
     private static final boolean DEBUG = true;
@@ -33,5 +35,10 @@ public class BootCompletedReceiver extends BroadcastReceiver {
         displayManager.overrideHdrTypes(Display.DEFAULT_DISPLAY,
                 new int[] {HdrCapabilities.HDR_TYPE_DOLBY_VISION, HdrCapabilities.HDR_TYPE_HDR10,
                         HdrCapabilities.HDR_TYPE_HLG, HdrCapabilities.HDR_TYPE_HDR10_PLUS});
+        try {
+            DolbyController.Companion.getInstance(context).onBootCompleted();
+        } catch (RuntimeException e) {
+            Log.e(TAG, "Failed to restore audio effects", e);
+        }
     }
 }

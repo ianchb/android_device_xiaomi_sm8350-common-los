@@ -64,6 +64,47 @@
                 android:resource="@string/thermal_summary" />
         </activity>
 
+        <activity android:name=".sound.DolbyActivity"
+            android:exported="true"
+            android:label="@string/dolby_title"
+            android:theme="@style/Theme.SubSettingsBase.Expressive">
+            <intent-filter>
+                <action android:name="com.android.settings.action.IA_SETTINGS" />
+                <action android:name="android.service.quicksettings.action.QS_TILE_PREFERENCES" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.media.action.DISPLAY_AUDIO_EFFECT_CONTROL_PANEL" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.CATEGORY_CONTENT_MUSIC" />
+            </intent-filter>
+            <meta-data android:name="com.android.settings.category"
+                android:value="com.android.settings.category.ia.sound" />
+            <meta-data android:name="com.android.settings.icon"
+                android:resource="@drawable/ic_dolby" />
+            <meta-data android:name="com.android.settings.icon_tintable" android:value="true" />
+            <meta-data android:name="com.android.settings.summary_uri"
+                android:value="content://com.xiaomi.settings.sound.summary/dolby" />
+        </activity>
+
+        <activity android:name=".sound.geq.EqualizerActivity"
+            android:exported="false"
+            android:label="@string/dolby_preset"
+            android:theme="@style/Theme.SubSettingsBase.Expressive" />
+
+        <service android:name=".sound.DolbyTileService"
+            android:icon="@drawable/ic_dolby_qs"
+            android:label="@string/dolby_title"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+
+        <provider android:name=".sound.SummaryProvider"
+            android:authorities="com.xiaomi.settings.sound.summary"
+            android:exported="false" />
+
         <receiver
             android:name=".BootCompletedReceiver"
             android:exported="true"
