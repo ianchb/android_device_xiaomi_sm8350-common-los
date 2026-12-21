@@ -7,13 +7,13 @@
 
 package com.xiaomi.settings.sound
 
-import com.xiaomi.settings.R
 import android.content.ContentProvider
 import android.content.ContentValues
 import android.database.Cursor
 import android.net.Uri
 import android.os.Bundle
 import com.android.settingslib.drawer.TileUtils.META_DATA_PREFERENCE_SUMMARY
+import com.xiaomi.settings.R
 
 private const val KEY_DOLBY = "dolby"
 
@@ -54,12 +54,10 @@ class SummaryProvider : ContentProvider() {
 
     private fun getDolbySummary(): String {
         val context = context!!
-        val dolbyController = DolbyController.getInstance(context)
-        if (!dolbyController.dsOn) {
-            return context.getString(R.string.dolby_off)
+        return when (DolbyController.getInstance(context).mode) {
+            DolbyController.DOLBY -> context.getString(R.string.dolby_title)
+            DolbyController.XIAOMI -> context.getString(R.string.effect_xiaomi)
+            else -> context.getString(R.string.effect_original)
         }
-        return dolbyController.getProfileName()?.let {
-            context.getString(R.string.dolby_on_with_profile, it)
-        } ?: context.getString(R.string.dolby_on)
     }
 }

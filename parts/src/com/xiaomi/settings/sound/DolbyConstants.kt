@@ -28,7 +28,6 @@ class DolbyConstants {
 
     companion object {
         const val TAG = "DolbyAtmos"
-        const val PREF_ENABLE = "dolby_enable"
         const val PREF_PROFILE = "dolby_profile"
         const val PREF_PRESET = "dolby_preset"
         const val PREF_IEQ = "dolby_ieq"

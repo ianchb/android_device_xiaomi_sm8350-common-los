@@ -6,10 +6,9 @@
 
 package com.xiaomi.settings.sound
 
-import com.xiaomi.settings.R
 import android.os.Bundle
-import com.xiaomi.settings.sound.preference.DolbySettingsFragment
 import com.android.settingslib.collapsingtoolbar.CollapsingToolbarBaseActivity
+import com.xiaomi.settings.sound.preference.DolbySettingsFragment
 
 private const val TAG = "DolbyActivity"
 
@@ -17,6 +16,7 @@ class DolbyActivity : CollapsingToolbarBaseActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (savedInstanceState != null) return
         supportFragmentManager
             .beginTransaction()
             .replace(

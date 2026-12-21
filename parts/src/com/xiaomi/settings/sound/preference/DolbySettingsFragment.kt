@@ -12,15 +12,17 @@ import android.media.AudioDeviceInfo
 import android.media.AudioManager
 import android.os.Bundle
 import android.os.Handler
+import android.os.Looper
 import android.widget.Toast
 import androidx.preference.ListPreference
 import androidx.preference.Preference
 import androidx.preference.Preference.OnPreferenceChangeListener
 import androidx.preference.PreferenceCategory
 import androidx.preference.SwitchPreferenceCompat
+import com.android.settingslib.widget.SettingsBasePreferenceFragment
+import com.xiaomi.settings.R
 import com.xiaomi.settings.sound.DolbyConstants.Companion.PREF_BASS
 import com.xiaomi.settings.sound.DolbyConstants.Companion.PREF_DIALOGUE
-import com.xiaomi.settings.sound.DolbyConstants.Companion.PREF_ENABLE
 import com.xiaomi.settings.sound.DolbyConstants.Companion.PREF_HP_VIRTUALIZER
 import com.xiaomi.settings.sound.DolbyConstants.Companion.PREF_IEQ
 import com.xiaomi.settings.sound.DolbyConstants.Companion.PREF_PRESET
@@ -31,13 +33,11 @@ import com.xiaomi.settings.sound.DolbyConstants.Companion.PREF_STEREO
 import com.xiaomi.settings.sound.DolbyConstants.Companion.PREF_VOLUME
 import com.xiaomi.settings.sound.DolbyConstants.Companion.dlog
 import com.xiaomi.settings.sound.DolbyController
-import com.xiaomi.settings.R
-import com.android.settingslib.widget.MainSwitchPreference
-import com.android.settingslib.widget.SettingsBasePreferenceFragment
+import com.xiaomi.settings.sound.MiSound
 
 class DolbySettingsFragment : SettingsBasePreferenceFragment(), OnPreferenceChangeListener {
 
-    private val switchBar by lazy { findPreference<MainSwitchPreference>(PREF_ENABLE)!! }
+    private val modePref by lazy { findPreference<ListPreference>(DolbyController.MODE)!! }
     private val profilePref by lazy { findPreference<ListPreference>(PREF_PROFILE)!! }
     private val presetPref by lazy { findPreference<Preference>(PREF_PRESET)!! }
     private val ieqPref by lazy { findPreference<DolbyIeqPreference>(PREF_IEQ)!! }
@@ -58,7 +58,7 @@ class DolbySettingsFragment : SettingsBasePreferenceFragment(), OnPreferenceChan
     private val audioManager by lazy {
         requireContext().getSystemService(AudioManager::class.java)!!
     }
-    private val handler = Handler()
+    private val handler = Handler(Looper.getMainLooper())
 
     private var isOnSpeaker = true
         set(value) {
@@ -91,13 +91,22 @@ class DolbySettingsFragment : SettingsBasePreferenceFragment(), OnPreferenceChan
             stereoPref = null
         }
 
-        val profile = dolbyController.profile
         preferenceManager.preferenceDataStore =
-            DolbyPreferenceStore(requireContext()).also { it.profile = profile }
+            DolbyPreferenceStore(requireContext()).also { it.profile = 0 }
 
-        val dsOn = dolbyController.dsOn
-        switchBar.onPreferenceChangeListener = this
-        switchBar.setChecked(dsOn)
+        val modes = linkedMapOf(DolbyController.DOLBY to R.string.dolby_title)
+        if (dolbyController.supportsMiSound) modes[DolbyController.XIAOMI] = R.string.effect_xiaomi
+        modes[DolbyController.ORIGINAL] = R.string.effect_original
+        modePref.entries = modes.values.map { getString(it) }.toTypedArray()
+        modePref.entryValues = modes.keys.toTypedArray()
+        modePref.summaryProvider = ListPreference.SimpleSummaryProvider.getInstance()
+        modePref.onPreferenceChangeListener = this
+        for (key in listOf(MiSound.SCENE, MiSound.HEADSET, MiSound.PRESET)) {
+            findPreference<ListPreference>(key)!!.apply {
+                summaryProvider = ListPreference.SimpleSummaryProvider.getInstance()
+                onPreferenceChangeListener = this@DolbySettingsFragment
+            }
+        }
 
         profilePref.onPreferenceChangeListener = this
         hpVirtPref.onPreferenceChangeListener = this
@@ -139,16 +148,17 @@ class DolbySettingsFragment : SettingsBasePreferenceFragment(), OnPreferenceChan
     override fun onPreferenceChange(preference: Preference, newValue: Any): Boolean {
         dlog(TAG, "onPreferenceChange: key=${preference.key} value=$newValue")
         when (preference.key) {
-            PREF_ENABLE -> {
-                val isChecked = newValue as Boolean
-                dlog(TAG, "PREF_ENABLE -> $isChecked")
-                dolbyController.dsOn = isChecked
+            DolbyController.MODE -> {
+                val success = dolbyController.selectMode(newValue as String)
                 updateProfileSpecificPrefs()
+                return success
             }
+            MiSound.SCENE, MiSound.HEADSET, MiSound.PRESET ->
+                return dolbyController.configureMiSound(preference.key, newValue as String)
+
             PREF_PROFILE -> {
                 val profile = newValue.toString().toInt()
                 dolbyController.profile = profile
-                (preferenceManager.preferenceDataStore as DolbyPreferenceStore).profile = profile
                 updateProfileSpecificPrefs()
             }
 
@@ -186,15 +196,23 @@ class DolbySettingsFragment : SettingsBasePreferenceFragment(), OnPreferenceChan
     }
 
     private fun updateSpeakerState() {
-        val device = audioManager.getDevicesForAttributes(ATTRIBUTES_MEDIA)[0]
-        isOnSpeaker = (device.type == AudioDeviceInfo.TYPE_BUILTIN_SPEAKER)
+        val device = audioManager.getDevicesForAttributes(ATTRIBUTES_MEDIA).firstOrNull()
+        isOnSpeaker = (device?.type == AudioDeviceInfo.TYPE_BUILTIN_SPEAKER)
     }
 
     private fun updateProfileSpecificPrefs() {
         val unknownRes = getString(R.string.dolby_unknown)
         val headphoneRes = getString(R.string.dolby_connect_headphones)
-        val dsOn = dolbyController.dsOn
+        val mode = dolbyController.mode
+        modePref.value = mode
+        val dsOn = mode == DolbyController.DOLBY
+        findPreference<PreferenceCategory>("misound_settings")!!.isVisible = mode == DolbyController.XIAOMI
+        profilePref.isVisible = dsOn
+        settingsCategory.isVisible = dsOn
+        if (!dsOn) return
         val currentProfile = dolbyController.profile
+        val store = preferenceManager.preferenceDataStore as DolbyPreferenceStore
+        if (store.profile != currentProfile) store.profile = currentProfile
 
         dlog(
             TAG,
@@ -202,7 +220,6 @@ class DolbySettingsFragment : SettingsBasePreferenceFragment(), OnPreferenceChan
                 " isOnSpeaker=$isOnSpeaker",
         )
 
-        profilePref.setEnabled(dsOn)
         profilePref.apply {
             if (entryValues.contains(currentProfile.toString())) {
                 summary = "%s"
@@ -213,7 +230,7 @@ class DolbySettingsFragment : SettingsBasePreferenceFragment(), OnPreferenceChan
             }
         }
 
-        val enable = dsOn && (currentProfile != -1)
+        val enable = currentProfile != -1
         presetPref.setEnabled(enable)
         spkVirtPref.setEnabled(enable)
         ieqPref.setEnabled(enable)

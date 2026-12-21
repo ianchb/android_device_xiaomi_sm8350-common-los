@@ -16,12 +16,12 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.navigation.compose.rememberNavController
-import com.xiaomi.settings.R
-import com.xiaomi.settings.sound.geq.ui.EqualizerScreen
-import com.xiaomi.settings.sound.geq.ui.EqualizerViewModel
 import com.android.settingslib.spa.framework.compose.localNavController
 import com.android.settingslib.spa.framework.theme.SettingsTheme
 import com.android.settingslib.spa.widget.scaffold.SettingsScaffold
+import com.xiaomi.settings.R
+import com.xiaomi.settings.sound.geq.ui.EqualizerScreen
+import com.xiaomi.settings.sound.geq.ui.EqualizerViewModel
 
 class EqualizerActivity : ComponentActivity() {
 

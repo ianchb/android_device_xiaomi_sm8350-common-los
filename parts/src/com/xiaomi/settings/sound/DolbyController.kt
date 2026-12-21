@@ -6,7 +6,6 @@
 
 package com.xiaomi.settings.sound
 
-import com.xiaomi.settings.R
 import android.content.Context
 import android.media.AudioDeviceCallback
 import android.media.AudioDeviceInfo
@@ -15,7 +14,9 @@ import android.media.AudioManager.AudioPlaybackCallback
 import android.media.AudioPlaybackConfiguration
 import android.os.Handler
 import android.util.Log
+import android.widget.Toast
 import androidx.preference.PreferenceManager
+import com.xiaomi.settings.R
 import com.xiaomi.settings.sound.DolbyConstants.Companion.dlog
 import com.xiaomi.settings.sound.DolbyConstants.DsParam
 
@@ -35,7 +36,7 @@ internal class DolbyController private constructor(private val context: Context)
                         it.playerState == AudioPlaybackConfiguration.PLAYER_STATE_STARTED
                     }
                 dlog(TAG, "onPlaybackConfigChanged: isPlaying=$isPlaying")
-                if (isPlaying) setCurrentProfile()
+                if (isPlaying && registerCallbacks) setCurrentProfile()
             }
         }
 
@@ -44,12 +45,12 @@ internal class DolbyController private constructor(private val context: Context)
         object : AudioDeviceCallback() {
             override fun onAudioDevicesAdded(addedDevices: Array<AudioDeviceInfo>) {
                 dlog(TAG, "onAudioDevicesAdded")
-                setCurrentProfile()
+                if (registerCallbacks) setCurrentProfile()
             }
 
             override fun onAudioDevicesRemoved(removedDevices: Array<AudioDeviceInfo>) {
                 dlog(TAG, "onAudioDevicesRemoved")
-                setCurrentProfile()
+                if (registerCallbacks) setCurrentProfile()
             }
         }
 
@@ -67,14 +68,17 @@ internal class DolbyController private constructor(private val context: Context)
             }
         }
 
-    var dsOn: Boolean
+    private var dsOn: Boolean
         get() = dolbyEffect.dsOn.also { dlog(TAG, "getDsOn: $it") }
         set(value) {
             dlog(TAG, "setDsOn: $value")
             checkEffect()
             dolbyEffect.dsOn = value
             registerCallbacks = value
-            if (value) setCurrentProfile()
+            if (value) {
+                if (!restored) restoreDolbyProfiles()
+                setCurrentProfile()
+            }
         }
 
     var profile: Int
@@ -85,17 +89,18 @@ internal class DolbyController private constructor(private val context: Context)
             dolbyEffect.profile = value
         }
 
+    private val prefs = PreferenceManager.getDefaultSharedPreferences(context)
+    private var miSound: MiSound? = null
+    private var restored = false
+    val supportsMiSound by lazy { runCatching { MiSound.available() }.getOrDefault(false) }
+    @Volatile var mode = ORIGINAL
+        private set
+
     init {
-        dlog(TAG, "initialized")
+        selectMode(prefs.getString(MODE, DOLBY) ?: DOLBY, notify = false)
     }
 
-    fun onBootCompleted() {
-        dlog(TAG, "onBootCompleted")
-
-        // Restore our main settings
-        val prefs = PreferenceManager.getDefaultSharedPreferences(context)
-        dsOn = prefs.getBoolean(DolbyConstants.PREF_ENABLE, true)
-
+    private fun restoreDolbyProfiles() {
         context.resources
             .getStringArray(R.array.dolby_profile_values)
             .map { it.toInt() }
@@ -106,8 +111,7 @@ internal class DolbyController private constructor(private val context: Context)
                 restoreSettings(profile)
             }
 
-        // Finally restore the current profile.
-        setCurrentProfile()
+        restored = true
     }
 
     private fun restoreSettings(profile: Int) {
@@ -159,30 +163,61 @@ internal class DolbyController private constructor(private val context: Context)
             Log.w(TAG, "lost control, recreating effect")
             dolbyEffect.release()
             dolbyEffect = DolbyAudioEffect(EFFECT_PRIORITY, audioSession = 0)
+            restored = false
         }
     }
 
     private fun setCurrentProfile() {
         dlog(TAG, "setCurrentProfile")
-        val prefs = PreferenceManager.getDefaultSharedPreferences(context)
         profile = prefs.getString(DolbyConstants.PREF_PROFILE, "0" /*dynamic*/)!!.toInt()
     }
 
-    fun setDsOnAndPersist(dsOn: Boolean) {
-        this.dsOn = dsOn
-        PreferenceManager.getDefaultSharedPreferences(context)
-            .edit()
-            .putBoolean(DolbyConstants.PREF_ENABLE, dsOn)
-            .apply()
+    fun selectMode(requested: String, notify: Boolean = true): Boolean {
+        val previous = mode
+        try {
+            applyMode(requested)
+        } catch (e: RuntimeException) {
+            Log.e(TAG, "Failed to select $requested", e)
+            runCatching { applyMode(previous) }.onFailure {
+                Log.e(TAG, "Failed to restore $previous", it)
+                runCatching { applyMode(ORIGINAL) }
+            }
+            if (notify) Toast.makeText(context, R.string.effect_failed, Toast.LENGTH_SHORT).show()
+            return false
+        }
+        prefs.edit().putString(MODE, mode).apply()
+        return true
     }
 
-    fun getProfileName(): String? {
-        val profile = dolbyEffect.profile.toString()
-        val profiles = context.resources.getStringArray(R.array.dolby_profile_values)
-        val profileIndex = profiles.indexOf(profile)
-        dlog(TAG, "getProfileName: profile=$profile index=$profileIndex")
-        return if (profileIndex == -1) null
-        else context.resources.getStringArray(R.array.dolby_profile_entries)[profileIndex]
+    private fun applyMode(requested: String) {
+        require(requested == ORIGINAL || requested == DOLBY || requested == XIAOMI)
+        val old = miSound
+        miSound = null
+        old?.stop()
+        val enableDolby = requested == DOLBY
+        dsOn = enableDolby
+        check(dsOn == enableDolby)
+        if (requested == XIAOMI) {
+            check(supportsMiSound)
+            val effect = MiSound()
+            miSound = effect
+            effect.start(prefs)
+        }
+        mode = requested
+    }
+
+    fun configureMiSound(key: String, value: String): Boolean {
+        val effect = miSound ?: return false
+        return try {
+            effect.configure(key, value)
+            prefs.edit().putString(key, value).apply()
+            true
+        } catch (e: RuntimeException) {
+            Log.e(TAG, "Failed to update $key", e)
+            selectMode(XIAOMI, notify = false)
+            Toast.makeText(context, R.string.effect_failed, Toast.LENGTH_SHORT).show()
+            false
+        }
     }
 
     fun resetProfileSpecificSettings() {
@@ -304,6 +339,10 @@ internal class DolbyController private constructor(private val context: Context)
 
     companion object {
         private const val TAG = "DolbyController"
+        const val MODE = "sound_mode"
+        const val DOLBY = "dolby"
+        const val XIAOMI = "xiaomi"
+        const val ORIGINAL = "original"
         private const val EFFECT_PRIORITY = 100
 
         @Volatile private var instance: DolbyController? = null
@@ -311,7 +350,7 @@ internal class DolbyController private constructor(private val context: Context)
         fun getInstance(context: Context) =
             instance
                 ?: synchronized(this) {
-                    instance ?: DolbyController(context).also { instance = it }
+                    instance ?: DolbyController(context.applicationContext).also { instance = it }
                 }
     }
 }

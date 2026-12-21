@@ -5,12 +5,35 @@
 -->
 <PreferenceScreen
     xmlns:android="http://schemas.android.com/apk/res/android"
-    android:title="@string/dolby_title">
+    android:title="@string/effects_title">
 
-    <com.android.settingslib.widget.MainSwitchPreference
-        android:defaultValue="true"
-        android:key="dolby_enable"
-        android:title="@string/dolby_enable" />
+    <ListPreference
+        android:key="sound_mode"
+        android:title="@string/effects_mode"
+        android:persistent="false" />
+
+    <PreferenceCategory
+        android:key="misound_settings"
+        android:title="@string/effect_xiaomi">
+        <ListPreference
+            android:key="misound_scene"
+            android:title="@string/music_headset_scenario_select"
+            android:entries="@array/scenario_selector_titles"
+            android:entryValues="@array/scenario_selector_values"
+            android:defaultValue="4" />
+        <ListPreference
+            android:key="misound_headset"
+            android:title="@string/dirac_headset_title"
+            android:entries="@array/dirac_headset_pref_entries"
+            android:entryValues="@array/dirac_headset_pref_values"
+            android:defaultValue="0" />
+        <ListPreference
+            android:key="misound_preset"
+            android:title="@string/dirac_preset_title"
+            android:entries="@array/dirac_preset_pref_entries"
+            android:entryValues="@array/dirac_preset_pref_values"
+            android:defaultValue="0,0,0,0,0,0,0" />
+    </PreferenceCategory>
 
     <ListPreference
         android:key="dolby_profile"

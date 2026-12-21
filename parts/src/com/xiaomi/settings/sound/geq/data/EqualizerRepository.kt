@@ -9,10 +9,10 @@ package com.xiaomi.settings.sound.geq.data
 import android.content.Context
 import android.content.SharedPreferences
 import android.util.Log
+import com.xiaomi.settings.R
 import com.xiaomi.settings.sound.DolbyConstants.Companion.PREF_PRESET
 import com.xiaomi.settings.sound.DolbyConstants.Companion.dlog
 import com.xiaomi.settings.sound.DolbyController
-import com.xiaomi.settings.R
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
