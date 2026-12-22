@@ -49,6 +49,7 @@ public final class ThermalProfiles extends Application {
     @Override
     public void onCreate() {
         super.onCreate();
+        if (!getPackageName().equals(getProcessName())) return;
         if (!UserHandle.SYSTEM.equals(android.os.Process.myUserHandle())
                 || !"renoir".equals(Build.DEVICE)) return;
 
