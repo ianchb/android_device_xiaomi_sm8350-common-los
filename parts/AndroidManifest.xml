@@ -40,6 +40,9 @@
             </intent-filter>
             <meta-data android:name="com.android.settings.category"
                 android:value="com.android.settings.category.ia.sound" />
+            <meta-data android:name="com.android.settings.group_key"
+                android:value="xiaomi_audio_category" />
+            <meta-data android:name="com.android.settings.order" android:value="2" />
             <meta-data android:name="com.android.settings.icon"
                 android:resource="@drawable/ic_clear_speaker" />
             <meta-data android:name="com.android.settings.icon_tintable" android:value="true" />
@@ -79,6 +82,9 @@
             </intent-filter>
             <meta-data android:name="com.android.settings.category"
                 android:value="com.android.settings.category.ia.sound" />
+            <meta-data android:name="com.android.settings.group_key"
+                android:value="xiaomi_audio_category" />
+            <meta-data android:name="com.android.settings.order" android:value="1" />
             <meta-data android:name="com.android.settings.icon"
                 android:resource="@drawable/ic_dolby_qs" />
             <meta-data android:name="com.android.settings.icon_tintable" android:value="true" />
@@ -100,6 +106,14 @@
                 <action android:name="android.service.quicksettings.action.QS_TILE" />
             </intent-filter>
         </service>
+
+        <provider android:name=".sound.AudioCategoryProvider"
+            android:authorities="com.xiaomi.settings.sound.category"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.android.settings.action.IA_SETTINGS" />
+            </intent-filter>
+        </provider>
 
         <provider android:name=".sound.SummaryProvider"
             android:authorities="com.xiaomi.settings.sound.summary"

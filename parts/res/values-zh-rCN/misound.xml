@@ -4,6 +4,7 @@
      SPDX-License-Identifier: Apache-2.0
 -->
 <resources>
+    <string name="xiaomi_audio_category">小米音频</string>
     <string name="effects_title">音效</string>
     <string name="effects_mode">音效模式</string>
     <string name="effect_xiaomi">小米音效</string>
