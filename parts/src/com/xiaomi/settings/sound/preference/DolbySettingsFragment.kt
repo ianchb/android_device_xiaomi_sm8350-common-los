@@ -34,6 +34,7 @@ import com.xiaomi.settings.sound.DolbyConstants.Companion.PREF_VOLUME
 import com.xiaomi.settings.sound.DolbyConstants.Companion.dlog
 import com.xiaomi.settings.sound.DolbyController
 import com.xiaomi.settings.sound.MiSound
+import com.xiaomi.settings.sound.MiSoundActivity
 
 class DolbySettingsFragment : SettingsBasePreferenceFragment(), OnPreferenceChangeListener {
 
@@ -81,6 +82,27 @@ class DolbySettingsFragment : SettingsBasePreferenceFragment(), OnPreferenceChan
             }
         }
 
+    private val routeListener =
+        AudioManager.OnDevicesForAttributesChangedListener { _, _ ->
+            if (isResumed) updateProfileSpecificPrefs()
+        }
+
+    private fun updateMiSound() {
+        val name = MiSound.headset(requireContext())
+        val prefs =
+            androidx.preference.PreferenceManager.getDefaultSharedPreferences(requireContext())
+        findPreference<Preference>("misound_custom")!!.apply {
+            isEnabled = name != null
+            summary = MiSoundActivity.headsetLabel(requireContext(), name)
+        }
+        val presets = resources.getStringArray(R.array.dirac_preset_pref_values)
+        val index =
+            if (prefs.getBoolean("mi_eq_manual", false)) 0
+            else presets.indexOf(MiSound.gains(prefs)).coerceAtLeast(0)
+        findPreference<Preference>("misound_eq")!!.summary =
+            resources.getStringArray(R.array.dirac_preset_pref_entries)[index]
+    }
+
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
         dlog(TAG, "onCreatePreferences")
         setPreferencesFromResource(R.xml.dolby_settings, rootKey)
@@ -101,10 +123,10 @@ class DolbySettingsFragment : SettingsBasePreferenceFragment(), OnPreferenceChan
         modePref.entryValues = modes.keys.toTypedArray()
         modePref.summaryProvider = ListPreference.SimpleSummaryProvider.getInstance()
         modePref.onPreferenceChangeListener = this
-        for (key in listOf(MiSound.SCENE, MiSound.HEADSET, MiSound.PRESET)) {
-            findPreference<ListPreference>(key)!!.apply {
-                summaryProvider = ListPreference.SimpleSummaryProvider.getInstance()
-                onPreferenceChangeListener = this@DolbySettingsFragment
+        for (key in listOf("misound_custom", "misound_eq")) {
+            findPreference<Preference>(key)!!.setOnPreferenceClickListener {
+                MiSoundActivity.open(requireContext(), key)
+                true
             }
         }
 
@@ -142,7 +164,17 @@ class DolbySettingsFragment : SettingsBasePreferenceFragment(), OnPreferenceChan
 
     override fun onResume() {
         super.onResume()
+        audioManager.addOnDevicesForAttributesChangedListener(
+            MiSound.MEDIA,
+            requireContext().mainExecutor,
+            routeListener,
+        )
         updateProfileSpecificPrefs()
+    }
+
+    override fun onPause() {
+        audioManager.removeOnDevicesForAttributesChangedListener(routeListener)
+        super.onPause()
     }
 
     override fun onPreferenceChange(preference: Preference, newValue: Any): Boolean {
@@ -153,9 +185,6 @@ class DolbySettingsFragment : SettingsBasePreferenceFragment(), OnPreferenceChan
                 updateProfileSpecificPrefs()
                 return success
             }
-            MiSound.SCENE, MiSound.HEADSET, MiSound.PRESET ->
-                return dolbyController.configureMiSound(preference.key, newValue as String)
-
             PREF_PROFILE -> {
                 val profile = newValue.toString().toInt()
                 dolbyController.profile = profile
@@ -206,7 +235,9 @@ class DolbySettingsFragment : SettingsBasePreferenceFragment(), OnPreferenceChan
         val mode = dolbyController.mode
         modePref.value = mode
         val dsOn = mode == DolbyController.DOLBY
-        findPreference<PreferenceCategory>("misound_settings")!!.isVisible = mode == DolbyController.XIAOMI
+        findPreference<PreferenceCategory>("misound_settings")!!.isVisible =
+            mode == DolbyController.XIAOMI
+        if (mode == DolbyController.XIAOMI) updateMiSound()
         profilePref.isVisible = dsOn
         settingsCategory.isVisible = dsOn
         if (!dsOn) return

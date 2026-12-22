@@ -15,24 +15,15 @@
     <PreferenceCategory
         android:key="misound_settings"
         android:title="@string/effect_xiaomi">
-        <ListPreference
-            android:key="misound_scene"
-            android:title="@string/music_headset_scenario_select"
-            android:entries="@array/scenario_selector_titles"
-            android:entryValues="@array/scenario_selector_values"
-            android:defaultValue="4" />
-        <ListPreference
-            android:key="misound_headset"
-            android:title="@string/dirac_headset_title"
-            android:entries="@array/dirac_headset_pref_entries"
-            android:entryValues="@array/dirac_headset_pref_values"
-            android:defaultValue="0" />
-        <ListPreference
-            android:key="misound_preset"
-            android:title="@string/dirac_preset_title"
-            android:entries="@array/dirac_preset_pref_entries"
-            android:entryValues="@array/dirac_preset_pref_values"
-            android:defaultValue="0,0,0,0,0,0,0" />
+        <Preference
+            android:key="misound_custom"
+            android:title="@string/mi_sound_id_pref_name" />
+        <Preference
+            android:key="misound_eq"
+            android:title="@string/mi_equalizer" />
+        <com.android.settingslib.widget.FooterPreference
+            android:key="misound_le_audio_note"
+            android:title="@string/mi_le_audio_note" />
     </PreferenceCategory>
 
     <ListPreference

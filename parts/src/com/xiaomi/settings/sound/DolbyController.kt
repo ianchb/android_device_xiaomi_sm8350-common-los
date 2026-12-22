@@ -93,7 +93,8 @@ internal class DolbyController private constructor(private val context: Context)
     private var miSound: MiSound? = null
     private var restored = false
     val supportsMiSound by lazy { runCatching { MiSound.available() }.getOrDefault(false) }
-    @Volatile var mode = ORIGINAL
+    @Volatile
+    var mode = ORIGINAL
         private set
 
     init {
@@ -178,10 +179,11 @@ internal class DolbyController private constructor(private val context: Context)
             applyMode(requested)
         } catch (e: RuntimeException) {
             Log.e(TAG, "Failed to select $requested", e)
-            runCatching { applyMode(previous) }.onFailure {
-                Log.e(TAG, "Failed to restore $previous", it)
-                runCatching { applyMode(ORIGINAL) }
-            }
+            runCatching { applyMode(previous) }
+                .onFailure {
+                    Log.e(TAG, "Failed to restore $previous", it)
+                    runCatching { applyMode(ORIGINAL) }
+                }
             if (notify) Toast.makeText(context, R.string.effect_failed, Toast.LENGTH_SHORT).show()
             return false
         }
@@ -199,18 +201,33 @@ internal class DolbyController private constructor(private val context: Context)
         check(dsOn == enableDolby)
         if (requested == XIAOMI) {
             check(supportsMiSound)
-            val effect = MiSound()
+            val effect = MiSound(context, prefs)
             miSound = effect
-            effect.start(prefs)
+            effect.start()
         }
         mode = requested
     }
+
+    fun setListeningTest(kind: String?): Boolean {
+        val effect = miSound ?: return false
+        return try {
+            effect.setTest(kind)
+            true
+        } catch (e: RuntimeException) {
+            Log.e(TAG, "Failed to change listening test state", e)
+            selectMode(XIAOMI, notify = false)
+            false
+        }
+    }
+
+    fun previewMiSound(key: String, value: String): Boolean =
+        runCatching { checkNotNull(miSound).configure(key, value) }.isSuccess
 
     fun configureMiSound(key: String, value: String): Boolean {
         val effect = miSound ?: return false
         return try {
             effect.configure(key, value)
-            prefs.edit().putString(key, value).apply()
+            if (key != MiSound.SOUND_ID) prefs.edit().putString(key, value).apply()
             true
         } catch (e: RuntimeException) {
             Log.e(TAG, "Failed to update $key", e)
