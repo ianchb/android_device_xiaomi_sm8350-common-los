@@ -10,6 +10,7 @@ import android.media.AudioAttributes
 import android.media.AudioDeviceCallback
 import android.media.AudioDeviceInfo
 import android.media.AudioManager
+import android.media.Spatializer
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -87,6 +88,20 @@ class DolbySettingsFragment : SettingsBasePreferenceFragment(), OnPreferenceChan
             if (isResumed) updateProfileSpecificPrefs()
         }
 
+    private val spatial by lazy { audioManager.spatializer }
+    private val spatialListener =
+        object : Spatializer.OnSpatializerStateChangedListener {
+            override fun onSpatializerEnabledChanged(spat: Spatializer, enabled: Boolean) =
+                refresh()
+
+            override fun onSpatializerAvailableChanged(spat: Spatializer, available: Boolean) =
+                refresh()
+
+            private fun refresh() {
+                if (isResumed && dolbyController.mode == DolbyController.XIAOMI) updateMiSound()
+            }
+        }
+
     private fun updateMiSound() {
         val name = MiSound.headset(requireContext())
         val prefs =
@@ -101,6 +116,42 @@ class DolbySettingsFragment : SettingsBasePreferenceFragment(), OnPreferenceChan
             else presets.indexOf(MiSound.gains(prefs)).coerceAtLeast(0)
         findPreference<Preference>("misound_eq")!!.summary =
             resources.getStringArray(R.array.dirac_preset_pref_entries)[index]
+
+        val route = audioManager.getDevicesForAttributes(MiSound.MEDIA).firstOrNull()
+        findPreference<SwitchPreferenceCompat>("misound_spatial")!!.apply {
+            isEnabled =
+                route != null &&
+                    spatial.immersiveAudioLevel > 0 &&
+                    spatial.isAvailableForDevice(route) &&
+                    spatial.isAvailable
+            setSummary(
+                when {
+                    !isEnabled -> R.string.mi_unavailable
+                    name == null -> R.string.mi_spatial_audio_summary_spk
+                    else -> R.string.mi_spatial_audio_summary
+                }
+            )
+            isChecked = isEnabled && spatial.isEnabled
+            setOnPreferenceChangeListener { _, value ->
+                if (
+                    route == null ||
+                        route != audioManager.getDevicesForAttributes(MiSound.MEDIA).firstOrNull()
+                )
+                    return@setOnPreferenceChangeListener false
+                runCatching {
+                        if (value as Boolean) {
+                            spatial.addCompatibleAudioDevice(route)
+                            spatial.setEnabled(true)
+                        } else spatial.removeCompatibleAudioDevice(route)
+                    }
+                    .onFailure {
+                        Toast.makeText(requireContext(), R.string.effect_failed, Toast.LENGTH_SHORT)
+                            .show()
+                    }
+                handler.post { if (isResumed) updateMiSound() }
+                false
+            }
+        }
     }
 
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
@@ -164,6 +215,10 @@ class DolbySettingsFragment : SettingsBasePreferenceFragment(), OnPreferenceChan
 
     override fun onResume() {
         super.onResume()
+        spatial.addOnSpatializerStateChangedListener(
+            requireContext().mainExecutor,
+            spatialListener,
+        )
         audioManager.addOnDevicesForAttributesChangedListener(
             MiSound.MEDIA,
             requireContext().mainExecutor,
@@ -173,6 +228,7 @@ class DolbySettingsFragment : SettingsBasePreferenceFragment(), OnPreferenceChan
     }
 
     override fun onPause() {
+        spatial.removeOnSpatializerStateChangedListener(spatialListener)
         audioManager.removeOnDevicesForAttributesChangedListener(routeListener)
         super.onPause()
     }

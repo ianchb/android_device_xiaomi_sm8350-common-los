@@ -21,6 +21,11 @@
         <Preference
             android:key="misound_eq"
             android:title="@string/mi_equalizer" />
+        <SwitchPreferenceCompat
+            android:persistent="false"
+            android:summary="@string/mi_spatial_audio_summary"
+            android:key="misound_spatial"
+            android:title="@string/mi_spatial_audio" />
         <com.android.settingslib.widget.FooterPreference
             android:key="misound_le_audio_note"
             android:title="@string/mi_le_audio_note" />

@@ -48,6 +48,7 @@
     <string name="mi_hearing_assist_bluetooth_headset_disconnected">Not connected</string>
     <string name="mi_equalizer">Equalizer</string>
     <string name="mi_eq_auto">Custom</string>
+    <string name="mi_spatial_audio">Immersive sound</string>
     <string name="mi_can_you_here">Can you hear the sound?</string>
     <string name="mi_now_here">And now?</string>
     <string name="mi_heard_yes">Yes</string>
@@ -86,12 +87,15 @@
     <string name="mi_save_and_apply">Save and apply</string>
     <string name="mi_music_customized_sound_summary">Customize volume according to your auditory perception</string>
     <string name="mi_sound_id_function_description">Personalize the EQ curve based on your preferences</string>
+    <string name="mi_spatial_audio_summary">Experience immersion and sense of space when audio is played through earphones</string>
+    <string name="mi_spatial_audio_summary_spk">Experience immersion and sense of space when audio is played</string>
     <string name="mi_super_effect_eq_reset">Reset</string>
     <string name="mi_sound_id_music_one_description">Light | %ds</string>
     <string name="mi_sound_id_music_two_description">Rhythmic | %ds</string>
     <string name="mi_sound_id_music_three_description">Melodic | %ds</string>
     <string name="mi_eq_adjust">Equalizer controls</string>
     <string name="mi_connect">Connect headphones to use</string>
+    <string name="mi_unavailable">Unavailable for this audio output</string>
     <string name="mi_details">View details</string>
     <string name="mi_my_profiles">My presets</string>
     <string name="mi_preview_play">Play</string>

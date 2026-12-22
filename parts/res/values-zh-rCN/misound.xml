@@ -48,6 +48,7 @@
     <string name="mi_hearing_assist_bluetooth_headset_disconnected">未连接</string>
     <string name="mi_equalizer">均衡器</string>
     <string name="mi_eq_auto">自定义</string>
+    <string name="mi_spatial_audio">沉浸声</string>
     <string name="mi_can_you_here">您能否听到滴滴声？</string>
     <string name="mi_now_here">现在呢？</string>
     <string name="mi_heard_yes">能</string>
@@ -86,12 +87,15 @@
     <string name="mi_save_and_apply">保存并使用</string>
     <string name="mi_music_customized_sound_summary">根据人耳定制音效，更贴合耳朵听力习惯</string>
     <string name="mi_sound_id_function_description">根据人耳定制EQ曲线，满足你的音效偏好</string>
+    <string name="mi_spatial_audio_summary">开启后增加聆听耳机时的沉浸感和空间感</string>
+    <string name="mi_spatial_audio_summary_spk">开启后增加聆听时的沉浸感和空间感</string>
     <string name="mi_super_effect_eq_reset">重置</string>
     <string name="mi_sound_id_music_one_description">轻快的｜%ds</string>
     <string name="mi_sound_id_music_two_description">律动的｜%ds</string>
     <string name="mi_sound_id_music_three_description">悠扬的｜%ds</string>
     <string name="mi_eq_adjust">均衡器调节</string>
     <string name="mi_connect">连接耳机时可用</string>
+    <string name="mi_unavailable">当前音频输出不支持</string>
     <string name="mi_details">查看详情</string>
     <string name="mi_my_profiles">我的听感</string>
     <string name="mi_preview_play">播放</string>
