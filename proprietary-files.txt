@@ -1,5 +1,6 @@
 # All unpinned blobs below are extracted from taoyao V816.0.34.0.ULIMIXM
 # marvel: marvel_g A171WEH.20
+# shennong: shennong OS4.0.2.0.XNBCNXM
 # sunstone: sunstone OS2.0.4.0.UMQMIXM
 
 # ADSP
@@ -15,6 +16,18 @@ vendor/lib/soundfx/libasphere.so
 vendor/lib/soundfx/libmisoundfx.so
 vendor/lib/soundfx/libshoebox.so
 vendor/lib64/soundfx/libmisoundfx.so
+
+# Audio - MiSound (shennong)
+product/app/MiSound/MiSound.apk:system_ext/etc/misound/1000hz.wav|9a773ad8fdd0dd4a8d209178e6047dbc61caed84|28ba084e3699abe23b0f8cf05dcdaad07b708b9c
+product/app/MiSound/MiSound.apk:system_ext/etc/misound/2000hz.wav|9a773ad8fdd0dd4a8d209178e6047dbc61caed84|0ee85a25486c58ddf0eb1207aa4651822819a053
+product/app/MiSound/MiSound.apk:system_ext/etc/misound/250hz.wav|9a773ad8fdd0dd4a8d209178e6047dbc61caed84|5c300d949bb929441e26abc30364ba1a4ed7443a
+product/app/MiSound/MiSound.apk:system_ext/etc/misound/4000hz.wav|9a773ad8fdd0dd4a8d209178e6047dbc61caed84|20efd199797082de43fcf6bd1336f1f5d186dbc6
+product/app/MiSound/MiSound.apk:system_ext/etc/misound/500hz.wav|9a773ad8fdd0dd4a8d209178e6047dbc61caed84|79d9a9ecd99af3de4598479fb93f182bd7de79cd
+product/app/MiSound/MiSound.apk:system_ext/etc/misound/8000hz.wav|9a773ad8fdd0dd4a8d209178e6047dbc61caed84|bae40d50e1040fb3307e8851bf130e55e88f2855
+product/app/MiSound/MiSound.apk:system_ext/etc/misound/NightFever220311.aac|9a773ad8fdd0dd4a8d209178e6047dbc61caed84|37bbc9bb4cca0515e2a6522f019926198ecbe9af
+product/app/MiSound/MiSound.apk:system_ext/etc/misound/RainyCity220311.aac|9a773ad8fdd0dd4a8d209178e6047dbc61caed84|560ca0a9ff0dc51a97412ae80fcd52a835457ee0
+product/app/MiSound/MiSound.apk:system_ext/etc/misound/Trace220311.aac|9a773ad8fdd0dd4a8d209178e6047dbc61caed84|52d935f96342cbb53bdf695ec4858b2e262155ad
+product/app/MiSound/MiSound.apk:system_ext/lib64/libnative-lib.so|9a773ad8fdd0dd4a8d209178e6047dbc61caed84|3f854e757dcc6b4bfdf9c7d67c19596b0db786f2
 
 # Bluetooth
 vendor/bin/hw/android.hardware.bluetooth@1.0-service-qti

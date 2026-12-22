@@ -6,6 +6,7 @@
 
 import hashlib
 from pathlib import Path
+from zipfile import ZipFile
 
 from extract_utils.fixups_blob import (
     blob_fixup,
@@ -90,7 +91,27 @@ def fixup_bt_iso(ctx, file, file_path, **kwargs):
     path.write_bytes(data.replace(original, replacement))
 
 
+def extract_misound_member(ctx, file, file_path, **kwargs):
+    dest = Path(file_path)
+    directory = 'lib/arm64-v8a' if dest.suffix == '.so' else 'assets'
+    with ZipFile(dest) as apk:
+        data = apk.read(f'{directory}/{dest.name}')
+    dest.write_bytes(data)
+
+
 blob_fixups: blob_fixups_user_type = {
+    (
+        'system_ext/etc/misound/1000hz.wav',
+        'system_ext/etc/misound/2000hz.wav',
+        'system_ext/etc/misound/250hz.wav',
+        'system_ext/etc/misound/4000hz.wav',
+        'system_ext/etc/misound/500hz.wav',
+        'system_ext/etc/misound/8000hz.wav',
+        'system_ext/etc/misound/NightFever220311.aac',
+        'system_ext/etc/misound/RainyCity220311.aac',
+        'system_ext/etc/misound/Trace220311.aac',
+        'system_ext/lib64/libnative-lib.so',
+    ): blob_fixup().call(extract_misound_member, need_tmp_dir=False),
     'vendor/etc/perf/perfboostsconfig.xml': blob_fixup().patch_file(
         'blob-patches/perfboostsconfig.xml.patch'
     ),
