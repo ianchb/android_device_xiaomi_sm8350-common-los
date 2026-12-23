@@ -100,6 +100,34 @@ def extract_misound_member(ctx, file, file_path, **kwargs):
 
 
 blob_fixups: blob_fixups_user_type = {
+    # Preserve the LHDC V5 version in the QTI session configuration.
+    'vendor/lib/libbluetooth_audio_session_qti.so': blob_fixup()
+        .sig_replace('03 28 05 d8 df e8 00 f0 02 15 17 19 01 20 15 e0', '04 28 05 d8 58 46 19 e0'),
+    'vendor/lib/libbluetooth_audio_session_qti_2_1.so': blob_fixup()
+        .sig_replace('03 28 05 d8 df e8 00 f0 02 15 17 19 01 20 15 e0', '04 28 05 d8 58 46 19 e0')
+        .sig_replace('03 28 05 d8 df e8 00 f0 02 14 16 18 01 20 14 e0', '04 28 05 d8 38 46 18 e0')
+        # Advertise 192 kHz for LHDC in the shared QTI 2.0/2.1 capability.
+        .sig_replace('0f 00 00 00 01 08 03 01 03 20 01 00 00 00 00 00',
+                     '2f 00 00 00 01 08 03 01 03 20 01 00 00 00 00 00')
+        # Convert RATE_192000 to 192000 Hz in the two LHDC parsers.
+        .sig_replace('00 95 06 20 be 49 be 4a bf 4b 79 44 7a 44 7b 44',
+                     '20 2d 04 d1 4e f6 00 60 c0 f2 02 00 0a e0 0a e0')
+        .sig_replace('00 95 06 20 b3 49 b3 4a b4 4b 79 44 7a 44 7b 44',
+                     '20 2d 04 d1 4e f6 00 60 c0 f2 02 00 0a e0 0a e0')
+        # Accept exactly one rate bit from the LHDC capability mask.
+        .sig_replace('00 27 01 26 0e 42 02 d0 ff 07 07 d1 01 27 07 2e 02 d8 '
+                     '76 00 8e 42 f5 d9 ff 07 47 d1',
+                     '4e 1e 0e 42 0a d1 11 f0 2f 0f 07 d0 01 21 00 f0 4d b8 '
+                     '76 00 8e 42 f5 d9 ff 07 47 d1')
+        .sig_replace('00 27 01 26 0e 42 02 d0 ff 07 07 d1 01 27 07 2e 02 d8 '
+                     '76 00 8e 42 f5 d9 ff 07 46 d1',
+                     '4e 1e 0e 42 0a d1 11 f0 2f 0f 07 d0 01 21 00 f0 4c b8 '
+                     '76 00 8e 42 f5 d9 ff 07 46 d1'),
+    # Clear both QTI provider flags when audio_stream_open falls back to AOSP.
+    'vendor/lib/btaudio_offload_if.so': blob_fixup()
+        .sig_replace('2a 49 2b 4a 2b 4b 04 20 79 44 7a 44 7b 44 02 f0 22 eb',
+                     '2a 49 79 44 4a 68 09 68 00 20 08 70 10 70 00 bf 00 bf')
+        .sig_replace('89 e1 ff ff 8f dc ff ff e8 e1 ff ff 94 3c 00 00', 'd2 3c 00 00'),
     (
         'system_ext/etc/misound/1000hz.wav',
         'system_ext/etc/misound/2000hz.wav',

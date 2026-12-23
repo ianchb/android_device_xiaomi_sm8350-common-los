@@ -15,3 +15,21 @@ install_symlink {
     installed_location: "firmware/wlan/qca_cld/WCNSS_qcom_cfg.ini",
     symlink_target: "/vendor/etc/wifi/WCNSS_qcom_cfg.ini",
 }
+
+genrule {
+    name: "sm8350_audio_policy_lhdc",
+    srcs: ["audio/audio_policy_configuration.xml"],
+    out: ["audio_policy_configuration.xml"],
+    cmd: "sed '/encodedFormats=.*AUDIO_FORMAT_SBC/s/AUDIO_FORMAT_SBC/AUDIO_FORMAT_SBC AUDIO_FORMAT_LHDC/' $(in) > $(out)",
+}
+
+prebuilt_etc {
+    name: "sm8350_audio_policy_shima",
+    vendor: true,
+    relative_install_path: "audio/sku_shima",
+    filename: "audio_policy_configuration.xml",
+    src: select(soong_config_variable("xiaomi_audio", "lhdc_offload"), {
+        true: ":sm8350_audio_policy_lhdc",
+        default: "audio/audio_policy_configuration.xml",
+    }),
+}

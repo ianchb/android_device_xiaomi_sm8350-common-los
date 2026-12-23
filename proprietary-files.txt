@@ -44,9 +44,9 @@ vendor/lib64/vendor.qti.hardware.fm@1.0.so
 
 # Bluetooth (A2DP)
 vendor/lib/hw/vendor.qti.hardware.bluetooth_audio@2.1-impl.so
-vendor/lib/btaudio_offload_if.so
-vendor/lib/libbluetooth_audio_session_qti.so
-vendor/lib/libbluetooth_audio_session_qti_2_1.so
+vendor/lib/btaudio_offload_if.so|15ddccc27ac208b29fb390d64159de601f72053f|6ed394d7da66387e4ba1a0e191edd300cc31b3d9
+vendor/lib/libbluetooth_audio_session_qti.so|a696f776529383630d387f37d43afa700a85da9e|01012c01636b2a8d6c0c19920730cd5936152512
+vendor/lib/libbluetooth_audio_session_qti_2_1.so|8b06bd2bfe637a1fa8655e67228aec0c4778c769|505712040e50aeed8bfb59752a6bfc213406b9d6
 
 # CAcert
 vendor/app/CACertService/CACertService.apk
